@@ -4,10 +4,24 @@ import cookwise.model.Recipe;
 import cookwise.repository.MemoryRepository;
 import cookwise.repository.RecipeRepository;
 import cookwise.service.IngredientCleaner;
+import cookwise.service.RecipeManager;
+import cookwise.ui.ConsoleMenu;
 import java.util.ArrayList;
 
 public class Main {
     public static void main(String[] args) {
+        if (args.length > 0 && args[0].equalsIgnoreCase("--demo")) {
+            runDemo();
+            return;
+        }
+
+        RecipeRepository repository = new MemoryRepository(true);
+        RecipeManager manager = new RecipeManager(repository);
+        ConsoleMenu menu = new ConsoleMenu(manager);
+        menu.run();
+    }
+
+    private static void runDemo() {
         RecipeRepository repo = new MemoryRepository(true);
         ArrayList<Recipe> recipes = repo.loadAll();
 
