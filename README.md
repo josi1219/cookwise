@@ -23,27 +23,27 @@ src/
     │   └── Main.java                 # Application entry point
     ├── model/
     │   ├── Recipe.java               # Encapsulated recipe entity and validation
-    │   └── MatchResult.java          # Match result model (coverage and missing items) [planned]
+    │   └── MatchResult.java          # Match result model (coverage and missing items)
     ├── repository/
     │   ├── RecipeRepository.java     # Persistence interface
     │   ├── BaseRepository.java       # Abstract base repository with shared helpers
     │   └── MemoryRepository.java     # In-memory recipe store with starter recipes
     ├── service/
     │   ├── IngredientCleaner.java    # Whitespace, case, and regular plural normalization
-    │   ├── RecipeMatcher.java        # Coverage calculation and ranking [planned]
-    │   └── RecipeManager.java        # Recipe CRUD coordination [planned]
+    │   ├── RecipeMatcher.java        # Coverage calculation and descending ranking
+    │   └── RecipeManager.java        # Recipe collection CRUD and duplicate checks
     └── ui/
-        └── ConsoleMenu.java          # Interactive CLI menu [planned]
+        └── ConsoleMenu.java          # Interactive CLI menu (View, Details, Search, Add)
 ```
 
 ---
 
-## Current Milestone (~40% Core Implementation)
+## Current Milestone (~75% Implementation)
 
-* **Model:** `Recipe` with encapsulation, overloaded constructors (`this(...)`), `static` ID generation, `final` bounds, validated setters, `getDetails()`, and overridden `toString()`.
-* **Repository Layer:** `RecipeRepository` interface, `BaseRepository` abstract class (demonstrating `private`, package-private, `protected`, and `public` access modifiers), and `MemoryRepository` (`extends BaseRepository`, `super(...)`, seeded sample recipes).
-* **Service Layer:** `IngredientCleaner` for trimming/collapsing whitespace, lowercasing, simple plural reduction, and comma-separated token splitting.
-* **Runner:** `Main` demonstrating cross-package imports, polymorphic repository usage (`RecipeRepository`), and ingredient normalization.
+* **Model (`cookwise.model`):** `Recipe` and `MatchResult` with encapsulation, overloaded constructors (`this(...)`), `static` ID generation, `final` constants, validated setters, and overridden `toString()`.
+* **Repository (`cookwise.repository`):** `RecipeRepository` interface, `BaseRepository` abstract class (demonstrating `private`, package-private, `protected`, and `public` access modifiers), and `MemoryRepository` (`extends BaseRepository`, `super(...)`, seeded sample recipes).
+* **Service (`cookwise.service`):** `IngredientCleaner` (whitespace/case/plural normalization + overloaded `cleanAll`), `RecipeMatcher` (coverage calculation, missing-item extraction, descending ranking), and `RecipeManager` (add, lookup, update, delete, duplicate-title prevention via `RecipeRepository`).
+* **UI & App (`cookwise.ui`, `cookwise.app`):** `ConsoleMenu` with working View All, View Details, Search by Available Ingredients, and Add Recipe flows (`Update`, `Delete`, and Exception Handling reserved for the remaining ~25%), wired from `Main`.
 
 ---
 

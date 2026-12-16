@@ -66,7 +66,7 @@ public class IngredientCleaner {
         return true;
     }
 
-    private String collapseSpaces(String text) {
+    String collapseSpaces(String text) {
         String result = "";
         boolean pendingSpace = false;
 
