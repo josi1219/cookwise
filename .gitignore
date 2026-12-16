@@ -1,0 +1,28 @@
+# Compiled Java files and build directories
+out/
+bin/
+build/
+target/
+*.class
+*.jar
+*.war
+*.ear
+
+# IDE and editor files
+.vscode/
+.idea/
+*.iml
+*.ipr
+*.iws
+.project
+.classpath
+.settings/
+
+# JVM crash logs
+hs_err_pid*
+replay_pid*
+
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
