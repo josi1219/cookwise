@@ -1,11 +1,14 @@
 package cookwise.app;
 
 import cookwise.model.Recipe;
+import cookwise.repository.FileRecipeRepository;
 import cookwise.repository.MemoryRepository;
 import cookwise.repository.RecipeRepository;
 import cookwise.service.IngredientNormalizer;
 import cookwise.service.RecipeManager;
 import cookwise.ui.ConsoleUI;
+import java.io.UncheckedIOException;
+import java.nio.file.Path;
 import java.util.ArrayList;
 
 public class Main {
@@ -15,8 +18,20 @@ public class Main {
             return;
         }
 
-        RecipeRepository repository = new MemoryRepository(true);
-        RecipeManager manager = new RecipeManager(repository);
+        RecipeRepository repository = new FileRecipeRepository(Path.of("recipes.csv"));
+        RecipeManager manager;
+        try {
+            manager = new RecipeManager(repository);
+        } catch (IllegalStateException e) {
+            System.out.println("Storage error: " + e.getMessage());
+            System.out.println("Fix the data file and start again; it has not been modified.");
+            System.exit(1);
+            return;
+        } catch (UncheckedIOException e) {
+            System.out.println("Storage error: " + e.getMessage());
+            System.exit(1);
+            return;
+        }
         ConsoleUI menu = new ConsoleUI(manager);
         menu.run();
     }

@@ -25,6 +25,7 @@ public class Recipe {
 
         if (!isBlank(id)) {
             this.id = id;
+            trackExistingId(id);
         } else {
             this.id = generateId();
         }
@@ -46,6 +47,30 @@ public class Recipe {
         String newId = "R" + nextId;
         nextId++;
         return newId;
+    }
+
+    private static void trackExistingId(String existingId) {
+        String value = existingId.trim();
+        if (value.length() < 2) {
+            return;
+        }
+        char first = value.charAt(0);
+        if (first != 'R' && first != 'r') {
+            return;
+        }
+        for (int i = 1; i < value.length(); i++) {
+            if (value.charAt(i) < '0' || value.charAt(i) > '9') {
+                return;
+            }
+        }
+        try {
+            int number = Integer.parseInt(value.substring(1));
+            if (number >= nextId) {
+                nextId = number + 1;
+            }
+        } catch (NumberFormatException e) {
+            // A number too large to parse cannot collide with generated IDs.
+        }
     }
 
     public static int getCreatedCount() {
