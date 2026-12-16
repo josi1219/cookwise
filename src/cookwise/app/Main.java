@@ -3,9 +3,9 @@ package cookwise.app;
 import cookwise.model.Recipe;
 import cookwise.repository.MemoryRepository;
 import cookwise.repository.RecipeRepository;
-import cookwise.service.IngredientCleaner;
+import cookwise.service.IngredientNormalizer;
 import cookwise.service.RecipeManager;
-import cookwise.ui.ConsoleMenu;
+import cookwise.ui.ConsoleUI;
 import java.util.ArrayList;
 
 public class Main {
@@ -17,7 +17,7 @@ public class Main {
 
         RecipeRepository repository = new MemoryRepository(true);
         RecipeManager manager = new RecipeManager(repository);
-        ConsoleMenu menu = new ConsoleMenu(manager);
+        ConsoleUI menu = new ConsoleUI(manager);
         menu.run();
     }
 
@@ -39,10 +39,10 @@ public class Main {
             System.out.println(recipes.get(0).getDetails());
         }
 
-        IngredientCleaner cleaner = new IngredientCleaner();
+        IngredientNormalizer normalizer = new IngredientNormalizer();
         String rawInput = "  ONIONS ,   Tomatoes,  Red  Berries  ";
-        ArrayList<String> tokens = cleaner.splitCommaInput(rawInput);
-        ArrayList<String> normalized = cleaner.cleanAll(tokens);
+        ArrayList<String> tokens = normalizer.splitCommaInput(rawInput);
+        ArrayList<String> normalized = normalizer.normalizeAll(tokens);
 
         System.out.println("--- Ingredient Cleaning Test ---");
         System.out.println("Input:  " + rawInput);

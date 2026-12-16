@@ -2,9 +2,9 @@ package cookwise.service;
 
 import java.util.ArrayList;
 
-public class IngredientCleaner {
+public class IngredientNormalizer {
 
-    public String clean(String name) {
+    public String normalize(String name) {
         if (isBlank(name)) {
             return "";
         }
@@ -12,11 +12,11 @@ public class IngredientCleaner {
         return toSingular(collapsed);
     }
 
-    public ArrayList<String> cleanAll(ArrayList<String> names) {
+    public ArrayList<String> normalizeAll(ArrayList<String> names) {
         ArrayList<String> cleaned = new ArrayList<>();
         if (names != null) {
             for (String name : names) {
-                String value = clean(name);
+                String value = normalize(name);
                 if (value.length() > 0) {
                     cleaned.add(value);
                 }
@@ -25,13 +25,13 @@ public class IngredientCleaner {
         return cleaned;
     }
 
-    public String[] cleanAll(String[] names) {
+    public String[] normalizeAll(String[] names) {
         if (names == null) {
             return new String[0];
         }
         String[] cleaned = new String[names.length];
         for (int i = 0; i < names.length; i++) {
-            cleaned[i] = clean(names[i]);
+            cleaned[i] = normalize(names[i]);
         }
         return cleaned;
     }

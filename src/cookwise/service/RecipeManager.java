@@ -7,14 +7,14 @@ import java.util.ArrayList;
 
 public class RecipeManager {
     private final RecipeRepository repository;
-    private final RecipeMatcher matcher;
+    private final IngredientMatcher matcher;
     private ArrayList<Recipe> recipes;
 
     public RecipeManager(RecipeRepository repository) {
-        this(repository, new RecipeMatcher());
+        this(repository, new IngredientMatcher());
     }
 
-    public RecipeManager(RecipeRepository repository, RecipeMatcher matcher) {
+    public RecipeManager(RecipeRepository repository, IngredientMatcher matcher) {
         this.repository = repository;
         this.matcher = matcher;
         this.recipes = repository.loadAll();

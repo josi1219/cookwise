@@ -6,15 +6,15 @@ import cookwise.service.RecipeManager;
 import java.util.ArrayList;
 import java.util.Scanner;
 
-public class ConsoleMenu {
+public class ConsoleUI {
     private final RecipeManager manager;
     private final Scanner scanner;
 
-    public ConsoleMenu(RecipeManager manager) {
+    public ConsoleUI(RecipeManager manager) {
         this(manager, new Scanner(System.in));
     }
 
-    public ConsoleMenu(RecipeManager manager, Scanner scanner) {
+    public ConsoleUI(RecipeManager manager, Scanner scanner) {
         this.manager = manager;
         this.scanner = scanner;
     }
@@ -23,7 +23,7 @@ public class ConsoleMenu {
         printWelcome();
         boolean running = true;
         while (running) {
-            printOptions();
+            displayMenu();
             String choice = readLine("Choose an option: ");
             if (choice == null) {
                 System.out.println();
@@ -73,7 +73,7 @@ public class ConsoleMenu {
         System.out.println();
     }
 
-    private void printOptions() {
+    private void displayMenu() {
         System.out.println();
         System.out.println("1) List all recipes");
         System.out.println("2) View recipe details");
@@ -119,7 +119,7 @@ public class ConsoleMenu {
         if (title == null) {
             return;
         }
-        ArrayList<String> ingredients = readRequiredIngredients("Ingredients (comma separated): ");
+        ArrayList<String> ingredients = readIngredients("Ingredients (comma separated): ");
         if (ingredients == null) {
             return;
         }
@@ -241,17 +241,25 @@ public class ConsoleMenu {
     }
 
     private void searchByIngredients() {
-        ArrayList<String> ingredients = readRequiredIngredients("Your ingredients (comma separated): ");
+        ArrayList<String> ingredients = readIngredients("Your ingredients (comma separated): ");
         if (ingredients == null) {
             return;
         }
 
         ArrayList<MatchResult> results = manager.searchByIngredients(ingredients);
         if (results.size() == 0) {
-            System.out.println("No recipes to compare against yet.");
+            System.out.println();
+            if (manager.getRecipeCount() == 0) {
+                System.out.println("No recipes saved yet. Add a recipe first.");
+            } else {
+                System.out.println("No stored recipe contains any of the entered ingredients. Check the spelling or add recipes to your collection.");
+            }
             return;
         }
+        displayResults(results);
+    }
 
+    private void displayResults(ArrayList<MatchResult> results) {
         System.out.println();
         System.out.println("--- Matches (best first) ---");
         for (MatchResult result : results) {
@@ -263,7 +271,7 @@ public class ConsoleMenu {
         if (best.isComplete()) {
             System.out.println("You can cook \"" + best.getRecipe().getTitle() + "\" right now.");
         } else {
-            System.out.println("Closest match: \"" + best.getRecipe().getTitle() + "\" at " + best.getCoveragePercent() + "%.");
+            System.out.println("Closest match: \"" + best.getRecipe().getTitle() + "\" at " + best.getCoverage() + "%.");
         }
     }
 
@@ -334,7 +342,7 @@ public class ConsoleMenu {
         return parsed;
     }
 
-    private ArrayList<String> readRequiredIngredients(String prompt) {
+    private ArrayList<String> readIngredients(String prompt) {
         while (true) {
             String value = readLine(prompt);
             if (value == null) {

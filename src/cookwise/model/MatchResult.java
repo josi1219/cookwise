@@ -31,7 +31,7 @@ public class MatchResult implements Comparable<MatchResult> {
         return copyList(missingIngredients);
     }
 
-    public int getCoveragePercent() {
+    public int getCoverage() {
         if (totalCount == 0) {
             return 0;
         }
@@ -43,7 +43,7 @@ public class MatchResult implements Comparable<MatchResult> {
     }
 
     public String getSummary() {
-        String text = "[" + recipe.getId() + "] " + recipe.getTitle() + " - " + getCoveragePercent() + "% match";
+        String text = "[" + recipe.getId() + "] " + recipe.getTitle() + " - " + getCoverage() + "% match";
         text += " (" + matchedCount + "/" + totalCount + " ingredients)";
         if (isComplete()) {
             text += " - ready to cook";
@@ -57,8 +57,8 @@ public class MatchResult implements Comparable<MatchResult> {
         if (other == null) {
             return -1;
         }
-        if (getCoveragePercent() != other.getCoveragePercent()) {
-            return other.getCoveragePercent() - getCoveragePercent();
+        if (getCoverage() != other.getCoverage()) {
+            return other.getCoverage() - getCoverage();
         }
         return recipe.getTitle().compareToIgnoreCase(other.recipe.getTitle());
     }

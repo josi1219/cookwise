@@ -5,15 +5,19 @@ import cookwise.model.Recipe;
 import java.util.ArrayList;
 import java.util.Collections;
 
-public class RecipeMatcher {
-    private final IngredientCleaner cleaner;
+public class IngredientMatcher {
+    private final IngredientNormalizer normalizer;
 
-    public RecipeMatcher() {
-        this(new IngredientCleaner());
+    public IngredientMatcher() {
+        this(new IngredientNormalizer());
     }
 
-    public RecipeMatcher(IngredientCleaner cleaner) {
-        this.cleaner = cleaner;
+    public IngredientMatcher(IngredientNormalizer normalizer) {
+        this.normalizer = normalizer;
+    }
+
+    public ArrayList<MatchResult> match(ArrayList<Recipe> recipes, String rawIngredients) {
+        return match(recipes, normalizer.splitCommaInput(rawIngredients));
     }
 
     public ArrayList<MatchResult> match(ArrayList<Recipe> recipes, ArrayList<String> availableIngredients) {
@@ -21,21 +25,20 @@ public class RecipeMatcher {
         if (recipes == null) {
             return results;
         }
-        ArrayList<String> available = uniqueClean(availableIngredients);
+        ArrayList<String> available = uniqueNormalized(availableIngredients);
         for (Recipe recipe : recipes) {
-            results.add(match(recipe, available));
+            MatchResult result = match(recipe, available);
+            if (result.getMatchedCount() > 0) {
+                results.add(result);
+            }
         }
         Collections.sort(results);
         return results;
     }
 
-    public ArrayList<MatchResult> match(ArrayList<Recipe> recipes, String rawIngredients) {
-        return match(recipes, cleaner.splitCommaInput(rawIngredients));
-    }
-
     public MatchResult match(Recipe recipe, ArrayList<String> availableIngredients) {
-        ArrayList<String> needed = uniqueClean(recipe.getIngredients());
-        ArrayList<String> available = uniqueClean(availableIngredients);
+        ArrayList<String> needed = uniqueNormalized(recipe.getIngredients());
+        ArrayList<String> available = uniqueNormalized(availableIngredients);
         ArrayList<String> missing = new ArrayList<>();
         int matchedCount = 0;
 
@@ -49,6 +52,10 @@ public class RecipeMatcher {
         return new MatchResult(recipe, matchedCount, needed.size(), missing);
     }
 
+    public int calculateCoverage(Recipe recipe, ArrayList<String> availableIngredients) {
+        return match(recipe, availableIngredients).getCoverage();
+    }
+
     public MatchResult getBestMatch(ArrayList<Recipe> recipes, ArrayList<String> availableIngredients) {
         ArrayList<MatchResult> results = match(recipes, availableIngredients);
         if (results.size() == 0) {
@@ -57,13 +64,13 @@ public class RecipeMatcher {
         return results.get(0);
     }
 
-    private ArrayList<String> uniqueClean(ArrayList<String> names) {
+    private ArrayList<String> uniqueNormalized(ArrayList<String> names) {
         ArrayList<String> cleaned = new ArrayList<>();
         if (names == null) {
             return cleaned;
         }
         for (String name : names) {
-            String value = cleaner.clean(name);
+            String value = normalizer.normalize(name);
             if (value.length() > 0 && !contains(cleaned, value)) {
                 cleaned.add(value);
             }
