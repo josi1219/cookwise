@@ -3,20 +3,23 @@ package cookwise.repository;
 import cookwise.model.Recipe;
 import java.util.ArrayList;
 
-public class MemoryRepository extends BaseRepository {
+public class MemoryRepository implements RecipeRepository {
+    private final String sourceName;
+    private ArrayList<Recipe> recipes;
 
     public MemoryRepository() {
         this(true);
     }
 
     public MemoryRepository(boolean loadSamples) {
-        super("In-Memory Recipe Store");
+        this.sourceName = "In-Memory Recipe Store";
+        this.recipes = new ArrayList<>();
         if (loadSamples) {
             seedRecipes();
         }
     }
 
-    protected void seedRecipes() {
+    private void seedRecipes() {
         ArrayList<String> ing1 = new ArrayList<>();
         ing1.add("eggs");
         ing1.add("tomatoes");
@@ -54,6 +57,19 @@ public class MemoryRepository extends BaseRepository {
 
     public void saveAll(ArrayList<Recipe> updatedRecipes) {
         this.recipes = copyRecipes(updatedRecipes);
-        recordSave();
+    }
+
+    public String getStorageName() {
+        return sourceName;
+    }
+
+    private ArrayList<Recipe> copyRecipes(ArrayList<Recipe> source) {
+        ArrayList<Recipe> copy = new ArrayList<>();
+        if (source != null) {
+            for (Recipe recipe : source) {
+                copy.add(recipe);
+            }
+        }
+        return copy;
     }
 }
